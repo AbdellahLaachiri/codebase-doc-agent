@@ -1,12 +1,37 @@
+<div align="center">
+
 # Codebase Doc Agent
 
-> An AI agent that explores an unfamiliar code repository with read-only tools, decides what to read on a limited budget, and writes an architecture document: overview, Mermaid diagram, component table, main flow and risks. A human approves the document before anything is saved.
+**Point it at an unfamiliar repository. The agent explores the code on a limited budget and writes the architecture document, diagram included.**
 
-![CI](https://github.com/AbdellahLaachiri/IA-AGENT-PROJET-N3/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/AbdellahLaachiri/codebase-doc-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdellahLaachiri/codebase-doc-agent/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-15%20offline-2ea44f)
+![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
-🇫🇷 *Un agent IA qui explore un dépôt de code inconnu avec des outils en lecture seule, choisit quoi lire avec un budget limité, puis rédige la documentation d'architecture (diagramme Mermaid, composants, flux principal, risques). Un humain valide le document avant son enregistrement.*
+[Demo](#demo) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Version française](#en-français)
+
+</div>
+
+Documentation written by a model often describes files that do not exist. Here the document is rejected if a path it mentions is not in the repository, and a human approves it before it is saved.
+
+## Demo
+
+Offline demo (scripted model turns, real tools):
+
+```text
+[1] list_files {'path': '.', 'depth': 2}
+[2] read_file {'path': 'pyproject.toml', 'start_line': 1, 'end_line': 30}
+[2] search_code {'pattern': 'def (main|run)\\('}
+[3] read_file {'path': 'src/doc_agent/agent.py', 'start_line': 40, 'end_line': 110}
+[4] search_code {'pattern': 'def (list_files|read_file|search_code|write_document)'}
+[5] write_document {'content': '<65 chars>'}
+    The document mentions files that do not exist in the repository: src/doc_agent/planner.py ...
+[6] write_document {'content': '<1698 chars>'}
+    Saved to docs/ARCHITECTURE.md. You are done.
+```
+
+The generated document: [`examples/ARCHITECTURE.md`](examples/ARCHITECTURE.md).
 
 ## What it shows
 
@@ -23,7 +48,7 @@
 
 ```mermaid
 flowchart LR
-    U[docagent repo/] --> A{Claude}
+    U[docagent repo/] --> A{LLM agent}
     A -- list_files --> R[(Repository<br/>read-only, sandboxed)]
     A -- search_code --> R
     A -- read_file --> B{{Read budget}}
@@ -38,33 +63,17 @@ flowchart LR
 ## Quick start
 
 ```bash
-git clone https://github.com/AbdellahLaachiri/IA-AGENT-PROJET-N3
-cd IA-AGENT-PROJET-N3
+git clone https://github.com/AbdellahLaachiri/codebase-doc-agent
+cd codebase-doc-agent
 pip install -e ".[dev]"
 
 # No API key: the agent documents this very project (scripted model turns, real tools)
 docagent . --demo
 
-# With Claude, on any repository
+# With a real model, on any repository
 export ANTHROPIC_API_KEY=...   # or: ant auth login
 docagent ~/code/some-project --focus "the authentication flow"
 ```
-
-Demo run:
-
-```text
-[1] list_files {'path': '.', 'depth': 2}
-[2] read_file {'path': 'pyproject.toml', 'start_line': 1, 'end_line': 30}
-[2] search_code {'pattern': 'def (main|run)\\('}
-[3] read_file {'path': 'src/doc_agent/agent.py', 'start_line': 40, 'end_line': 110}
-[4] search_code {'pattern': 'def (list_files|read_file|search_code|write_document)'}
-[5] write_document {'content': '<65 chars>'}
-    The document mentions files that do not exist in the repository: src/doc_agent/planner.py ...
-[6] write_document {'content': '<1698 chars>'}
-    Saved to docs/ARCHITECTURE.md. You are done.
-```
-
-The generated document: [`examples/ARCHITECTURE.md`](examples/ARCHITECTURE.md).
 
 ## Options
 
@@ -83,6 +92,14 @@ The generated document: [`examples/ARCHITECTURE.md`](examples/ARCHITECTURE.md).
 pytest -q
 ruff check .
 ```
+
+## En français
+
+Un agent IA qui explore un dépôt de code inconnu avec des outils en lecture seule, choisit quoi lire avec un budget limité, puis rédige la documentation d'architecture (diagramme Mermaid, composants, flux principal, risques). Un humain valide le document avant son enregistrement.
+
+## Author
+
+Abdellah Laachiri, engineering student at EPISEN (AI and health IT). [LinkedIn](https://www.linkedin.com/in/abdellah-laachiri-081a6a275/)
 
 ## License
 
